@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mushroom BD — Mushroom Cultivation Tracker</title>
+<meta name="description" content="Offline bilingual (English/বাংলা) mushroom cultivation tracker for Bangladesh.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div>
+      <h1 data-i18n="app_title">Mushroom BD</h1>
+      <p class="subtitle" data-i18n="app_subtitle">Mushroom cultivation tracker for Bangladesh — offline, private, bilingual.</p>
+    </div>
+    <button id="lang-toggle" class="btn lang" type="button">বাংলা</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab-btn active" data-tab="dashboard" type="button" data-i18n="tab_dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="batches" type="button" data-i18n="tab_batches">Batches</button>
+    <button class="tab-btn" data-tab="harvests" type="button" data-i18n="tab_harvests">Harvests</button>
+    <button class="tab-btn" data-tab="ledger" type="button" data-i18n="tab_ledger">Costs &amp; Income</button>
+    <button class="tab-btn" data-tab="guide" type="button" data-i18n="tab_guide">Species Guide</button>
+    <button class="tab-btn" data-tab="data" type="button" data-i18n="tab_data">My Data</button>
+  </nav>
+
+  <!-- Dashboard -->
+  <section id="pane-dashboard" class="tab-pane">
+    <div class="panel">
+      <h2 data-i18n="dash_title">Your farm at a glance</h2>
+      <div class="stats">
+        <div class="stat"><strong id="dash-active">0</strong><span data-i18n="stat_active_batches">Active batches</span></div>
+        <div class="stat"><strong id="dash-due">0</strong><span data-i18n="stat_due">Due / overdue for first harvest</span></div>
+        <div class="stat"><strong id="dash-kg">0</strong><span data-i18n="stat_harvested_kg">Total harvested (kg)</span></div>
+        <div class="stat"><strong id="dash-income">৳0</strong><span data-i18n="stat_income">Total income</span></div>
+        <div class="stat"><strong id="dash-costs">৳0</strong><span data-i18n="stat_costs">Total costs</span></div>
+        <div class="stat"><strong id="dash-profit">৳0</strong><span data-i18n="stat_profit">Profit</span></div>
+        <div class="stat"><strong id="dash-contam">0%</strong><span data-i18n="stat_contamination">Contamination rate</span></div>
+      </div>
+      <p class="muted" data-i18n="income_rule_note">Income rule: harvest sales are counted automatically. Use Income entries only for other income (e.g. selling spawn or compost) so nothing is counted twice.</p>
+    </div>
+    <div class="panel">
+      <h2 data-i18n="due_list_title">Batches due for first harvest</h2>
+      <div id="dash-due-list"></div>
+    </div>
+    <div class="panel">
+      <h2 data-i18n="recent_harvests">Recent harvests</h2>
+      <div id="dash-recent"></div>
+    </div>
+  </section>
+
+  <!-- Batches -->
+  <section id="pane-batches" class="tab-pane hidden">
+    <form id="batch-form" class="panel" novalidate>
+      <h2 id="batch-form-title" data-i18n="add_batch">Add batch</h2>
+      <div class="grid2">
+        <label class="field"><span data-i18n="batch_name">Batch name</span>
+          <input id="b-name" type="text" maxlength="80" data-i18n-ph="batch_name_ph" placeholder="e.g. Oyster Shed A — Batch 1">
+        </label>
+        <label class="field"><span data-i18n="species">Species</span>
+          <select id="b-species">
+            <option value="white_oyster" data-i18n="sp_white_oyster">White Oyster</option>
+            <option value="grey_oyster" data-i18n="sp_grey_oyster">Grey Oyster</option>
+            <option value="milky" data-i18n="sp_milky">Milky Mushroom</option>
+            <option value="shiitake" data-i18n="sp_shiitake">Shiitake</option>
+            <option value="paddy_straw" data-i18n="sp_paddy_straw">Paddy Straw</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="substrate">Substrate</span>
+          <select id="b-substrate">
+            <option value="sawdust" data-i18n="sub_sawdust">Sawdust</option>
+            <option value="rice_straw" data-i18n="sub_rice_straw">Rice straw</option>
+            <option value="sawdust_rice_straw" data-i18n="sub_sawdust_rice_straw">Sawdust + rice straw</option>
+            <option value="paddy_straw" data-i18n="sub_paddy_straw">Paddy straw</option>
+            <option value="hardwood_sawdust" data-i18n="sub_hardwood_sawdust">Hardwood sawdust</option>
+            <option value="wheat_straw" data-i18n="sub_wheat_straw">Wheat straw</option>
+            <option value="other" data-i18n="sub_other">Other</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="bags">Number of bags (1–10,000)</span>
+          <input id="b-bags" type="number" min="1" max="10000" step="1" inputmode="numeric">
+        </label>
+        <label class="field"><span data-i18n="spawn_date">Spawn / inoculation date</span>
+          <input id="b-spawn" type="date">
+        </label>
+        <label class="field"><span data-i18n="status">Status</span>
+          <select id="b-status">
+            <option value="colonizing" data-i18n="st_colonizing">Colonizing</option>
+            <option value="pinning" data-i18n="st_pinning">Pinning</option>
+            <option value="fruiting" data-i18n="st_fruiting">Fruiting</option>
+            <option value="resting" data-i18n="st_resting">Resting</option>
+            <option value="finished" data-i18n="st_finished">Finished</option>
+            <option value="contaminated" data-i18n="st_contaminated">Contaminated</option>
+          </select>
+        </label>
+      </div>
+      <label class="field"><span data-i18n="notes">Notes (optional)</span>
+        <textarea id="b-notes" rows="2" maxlength="200" data-i18n-ph="notes_ph" placeholder="Anything to remember…"></textarea>
+      </label>
+      <p id="b-error" class="error hidden" role="alert"></p>
+      <p id="b-msg" class="ok hidden" role="status"></p>
+      <div class="actions">
+        <button class="btn primary" type="submit" data-i18n="save">Save</button>
+        <button id="b-cancel" class="btn hidden" type="button" data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
+    <div id="batch-list" class="list"></div>
+  </section>
+
+  <!-- Harvests -->
+  <section id="pane-harvests" class="tab-pane hidden">
+    <form id="harvest-form" class="panel" novalidate>
+      <h2 id="harvest-form-title" data-i18n="add_harvest">Log a harvest</h2>
+      <p id="h-no-batch" class="empty hidden" data-i18n="no_batches_for_harvest">Add a batch first — harvests belong to a batch.</p>
+      <div class="grid2">
+        <label class="field"><span data-i18n="harvest_batch">Batch</span>
+          <select id="h-batch"></select>
+        </label>
+        <label class="field"><span data-i18n="harvest_date">Harvest date</span>
+          <input id="h-date" type="date">
+        </label>
+        <label class="field"><span data-i18n="flush">Flush number (1–12)</span>
+          <input id="h-flush" type="number" min="1" max="12" step="1" inputmode="numeric">
+        </label>
+        <label class="field"><span data-i18n="kg_harvested">Harvested (kg, 0.01–1000)</span>
+          <input id="h-kg" type="number" min="0.01" max="1000" step="0.01" inputmode="decimal">
+        </label>
+        <label class="field"><span data-i18n="kg_sold">Sold (kg)</span>
+          <input id="h-sold" type="number" min="0" max="1000" step="0.01" inputmode="decimal">
+        </label>
+        <label class="field"><span data-i18n="price_per_kg">Price per kg (৳, 0–10,000)</span>
+          <input id="h-price" type="number" min="0" max="10000" step="1" inputmode="decimal">
+        </label>
+      </div>
+      <p class="meta"><span data-i18n="income_preview">Income from this entry</span>: <strong id="h-income-preview">৳0</strong></p>
+      <p id="h-error" class="error hidden" role="alert"></p>
+      <p id="h-msg" class="ok hidden" role="status"></p>
+      <div class="actions">
+        <button class="btn primary" type="submit" data-i18n="save">Save</button>
+        <button id="h-cancel" class="btn hidden" type="button" data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
+    <div id="harvest-list" class="list"></div>
+  </section>
+
+  <!-- Ledger -->
+  <section id="pane-ledger" class="tab-pane hidden">
+    <form id="ledger-form" class="panel" novalidate>
+      <h2 id="ledger-form-title" data-i18n="add_entry">Add cost / income entry</h2>
+      <div class="grid2">
+        <label class="field"><span data-i18n="entry_type">Type</span>
+          <select id="l-type">
+            <option value="cost" data-i18n="type_cost">Cost</option>
+            <option value="income" data-i18n="type_income">Income</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="category">Category</span>
+          <select id="l-category">
+            <option value="spawn" data-i18n="cat_spawn">Spawn</option>
+            <option value="substrate" data-i18n="cat_substrate">Substrate</option>
+            <option value="bags" data-i18n="cat_bags">Bags</option>
+            <option value="labour" data-i18n="cat_labour">Labour</option>
+            <option value="transport" data-i18n="cat_transport">Transport</option>
+            <option value="sales" data-i18n="cat_sales">Sales</option>
+            <option value="other" data-i18n="cat_other">Other</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="amount">Amount (৳, 0.01–10,000,000)</span>
+          <input id="l-amount" type="number" min="0.01" max="10000000" step="0.01" inputmode="decimal">
+        </label>
+        <label class="field"><span data-i18n="entry_date">Date</span>
+          <input id="l-date" type="date">
+        </label>
+      </div>
+      <label class="field"><span data-i18n="note">Note (optional)</span>
+        <input id="l-note" type="text" maxlength="200" data-i18n-ph="notes_ph" placeholder="Anything to remember…">
+      </label>
+      <p id="l-error" class="error hidden" role="alert"></p>
+      <p id="l-msg" class="ok hidden" role="status"></p>
+      <div class="actions">
+        <button class="btn primary" type="submit" data-i18n="save">Save</button>
+        <button id="l-cancel" class="btn hidden" type="button" data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
+    <div class="panel">
+      <h2 data-i18n="totals">Totals</h2>
+      <div class="stat-row"><span data-i18n="harvest_income">Harvest sales income</span><strong id="led-harvest-income">৳0</strong></div>
+      <div class="stat-row"><span data-i18n="other_income">Other income (manual entries)</span><strong id="led-other-income">৳0</strong></div>
+      <div class="stat-row"><span data-i18n="total_income">Total income</span><strong id="led-income">৳0</strong></div>
+      <div class="stat-row"><span data-i18n="total_costs">Total costs</span><strong id="led-costs">৳0</strong></div>
+      <div class="stat-row"><span data-i18n="profit">Profit</span><strong id="led-profit">৳0</strong></div>
+      <p class="muted" data-i18n="income_rule_note">Income rule: harvest sales are counted automatically. Use Income entries only for other income (e.g. selling spawn or compost) so nothing is counted twice.</p>
+    </div>
+    <div id="ledger-list" class="list"></div>
+  </section>
+
+  <!-- Species guide -->
+  <section id="pane-guide" class="tab-pane hidden">
+    <div class="panel">
+      <h2 data-i18n="guide_title">Species guide — typical ranges for Bangladesh</h2>
+      <p class="muted" data-i18n="guide_note">All figures below are typical ranges — confirm with your spawn supplier. Yields depend on substrate quality, hygiene and room control.</p>
+      <div id="species-cards" class="list"></div>
+    </div>
+    <div class="panel">
+      <h2 data-i18n="fit_title">Check my room</h2>
+      <p class="muted" data-i18n="fit_intro">Enter your growing room temperature and humidity to see which species fit. Nothing is sent anywhere.</p>
+      <div class="grid2">
+        <label class="field"><span data-i18n="room_temp">Room temperature (°C)</span>
+          <input id="fit-temp" type="number" min="-10" max="60" step="0.5" inputmode="decimal">
+        </label>
+        <label class="field"><span data-i18n="room_humidity">Room humidity (%)</span>
+          <input id="fit-hum" type="number" min="0" max="100" step="1" inputmode="decimal">
+        </label>
+      </div>
+      <p id="fit-error" class="error hidden" role="alert"></p>
+      <div class="actions">
+        <button id="fit-btn" class="btn primary" type="button" data-i18n="check_fit">Check fit</button>
+      </div>
+      <div id="fit-results" class="list" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- My Data -->
+  <section id="pane-data" class="tab-pane hidden">
+    <div class="panel">
+      <h2 data-i18n="data_title">Your data stays on this device</h2>
+      <p class="muted" data-i18n="data_intro">Everything is saved in this browser only. Export a backup before clearing browser data.</p>
+      <p class="meta"><span data-i18n="counts_line">Stored now</span>: <span id="data-counts"></span></p>
+      <div class="actions">
+        <button id="export-btn" class="btn primary" type="button" data-i18n="export_btn">Export backup (JSON)</button>
+        <label class="btn" for="import-file" data-i18n="import_btn">Import backup</label>
+        <input id="import-file" type="file" accept="application/json,.json" class="sr-only">
+        <button id="erase-btn" class="btn danger" type="button" data-i18n="erase_btn">Erase all my data</button>
+      </div>
+      <p id="data-msg" class="ok hidden" role="status"></p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p data-i18n="disclaimer">Cultivation guidance only — figures are typical ranges, not guarantees. Confirm spawn quality and growing conditions with your supplier.</p>
+    <p data-i18n="offline_note">Works fully offline. No account, no network.</p>
+  </footer>
+</main>
+<script src="js/logic.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
