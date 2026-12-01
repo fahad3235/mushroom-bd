@@ -1,0 +1,8 @@
+# Mushroom BD — nothing to ignore at runtime (static site, no build).
+# Kept for hygiene: never commit secrets, local databases or screenshots.
+*.png
+*.jpg
+*.jpeg
+*.log
+.DS_Store
+node_modules/
